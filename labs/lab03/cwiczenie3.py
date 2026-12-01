@@ -158,13 +158,6 @@ def plot_logistic(beta: np.ndarray) -> None:
     fig, (probability, logit) = plt.subplots(1, 2, figsize=(7, 2.9), layout="constrained")
     probability.plot(time, expit(logits), label="model", color=CLUSTER_COLORS[0], linewidth=2)
     probability.scatter(HOURS, PASSED, label="obserwacje", s=23, c="#222222", zorder=3)
-    probability.annotate(
-        "2 obserwacje",
-        (1.75, 0),
-        xytext=(1.08, 0.26),
-        arrowprops={"arrowstyle": "-", "color": "#555555"},
-        fontsize=8,
-    )
     probability.axhline(0.5, color="0.55", linestyle=":", linewidth=1)
     probability.set(ylim=(-0.09, 1.09), ylabel="Prawdopodobieństwo zaliczenia")
     probability.yaxis.set_major_formatter(FuncFormatter(format_tick))
