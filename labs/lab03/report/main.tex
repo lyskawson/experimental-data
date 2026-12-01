@@ -1,0 +1,184 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,graphicx,booktabs,float,siunitx,enumitem,microtype,caption,amsmath}
+\usepackage[margin=1.8cm]{geometry}
+\sisetup{output-decimal-marker={,},group-digits=none}
+\graphicspath{{images/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\intextsep}{8pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=3pt}
+\captionsetup{font=small,skip=5pt}
+\InputIfFileExists{author.tex}{}{\input{author.example.tex}}
+\input{results.tex}
+
+\begin{document}
+\noindent\begin{minipage}{\linewidth}\centering
+{\Large Regresja logistyczna, analiza rozkładów i klasteryzacja}\\[3pt]
+Ćwiczenie 3 -- Analiza danych eksperymentalnych\\[5pt]
+{\small\StudentNames}\\[2pt]
+{\small Prowadzący: \Instructor\quad | \quad\LabGroup\quad | \quad 1 grudnia 2026}
+\end{minipage}
+\vspace{-2pt}
+
+\section*{Zadanie 1. Regresja logistyczna}
+Dla 17 obserwacji, w tym dwóch przy \num{1.75}~h, dopasowano model
+\[
+  p(t)=\frac{1}{1+\exp[-(\beta_0-\beta_1t)]},
+  \qquad \widehat\beta_0=\BetaZero,\qquad \widehat\beta_1=\BetaOne.
+\]
+Przez $t$ oznaczono czas nauki w godzinach, a przez $y$ wynik sprawdzianu
+($1$ oznacza zaliczenie, $0$ brak zaliczenia).
+
+\textbf{Dopasowanie.}
+Zastosowano metodę największej wiarygodności bez regularyzacji.
+Zminimalizowano ujemną log-wiarygodność
+$-\sum_i[y_i\ln p(t_i)+(1-y_i)\ln(1-p(t_i))]$
+metodą Newtona--Raphsona. Dla macierzy $A$ o wierszach $(1,-t_i)$ obliczano
+wektor prawdopodobieństw $\boldsymbol p$, gradient $A^\top(\boldsymbol p-\boldsymbol y)$
+i hesjan $A^\top W A$, gdzie $W$ jest macierzą diagonalną o elementach $p_i(1-p_i)$.
+W każdej iteracji rozwiązywano układ z hesjanem i gradientem, a otrzymany krok
+odejmowano od wektora $\boldsymbol\beta$. Rozpoczęto od wektora zerowego
+i zakończono, gdy największa wartość bezwzględna składowej gradientu spadła poniżej $10^{-12}$.
+
+\textbf{Szansa i logit.}
+Szansę zaliczenia określono jako stosunek prawdopodobieństwa zaliczenia do
+prawdopodobieństwa braku zaliczenia, $p/(1-p)$.
+Logit to logarytm naturalny tej szansy. Z dopasowanego modelu otrzymano
+\[
+  \operatorname{logit}(p(t))=\ln\frac{p(t)}{1-p(t)}
+  =\beta_0-\beta_1t \approx \BetaZero+\LogitSlope\,t.
+\]
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{task1_logistic.pdf}
+\caption{Obserwacje i krzywa prawdopodobieństwa (po lewej) oraz logit modelu (po prawej).
+Pionowa linia wskazuje czas, dla którego $p=0{,}5$ i logit jest równy zeru.}
+\end{figure}
+
+\textbf{Wnioski}
+\begin{enumerate}
+\item Ze względu na znak minus w równaniu ujemne $\widehat\beta_1$ odpowiada
+rosnącej zależności. Każda dodatkowa godzina mnoży oszacowaną szansę przez \OddsMultiplier.
+\item Prawdopodobieństwo \num{50}\% osiągnięto w modelu po około \HalfTime~h.
+Dla 2, 3 i 4 godzin wyznaczono odpowiednio \ProbabilityTwo\%, \ProbabilityThree\%
+i \ProbabilityFour\%.
+\item Zaliczenia przy \num{2.50} i \num{2.75}~h oraz niezaliczenia przy 3 i \num{3.50}~h
+pokazują nakładanie się wyników w środkowej części zakresu.
+\end{enumerate}
+
+\clearpage
+\section*{Zadanie 2. Analiza szeregów rozdzielczych}
+Ustalono granice klas od 5 do 75 z krokiem 10 na podstawie środków
+$\check x_i=10,20,\ldots,70$. Przy jednakowej szerokości klas jako wysokości słupków
+przyjęto liczności $n_i$. Dla każdego szeregu sprawdzono sumę $N=\sum_i n_i=150$
+i obliczono statystyki ważone licznościami.
+\[
+ \bar X=\frac{1}{N}\sum_i n_i\check x_i,\qquad
+ C_k=\frac{1}{N}\sum_i n_i(\check x_i-\bar X)^k,\quad k=1,2,3,4.
+\]
+Ze wzorów $s=\sqrt{C_2}$, $g=C_3/s^3$, $K=C_4/s^4$ i $v=(s/\bar X)\cdot 100\%$
+wyznaczono odchylenie standardowe, skośność, kurtozę i współczynnik zmienności.
+Podano pełną kurtozę $K$, dla której wartość odniesienia rozkładu normalnego wynosi 3.
+
+\begin{table}[H]\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/task2_statistics.tex}
+\caption{Średnia, momenty centralne i współczynniki obliczone ze środków klas.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{task2_histograms.pdf}
+\caption{Histogramy czterech szeregów o wspólnych granicach klas i skali liczności.}
+\end{figure}
+
+\textbf{Interpretacja momentów.}
+Moment $C_1$ jest zerowy z definicji. Wariancja $C_2$ mierzy rozproszenie,
+a moment $C_4$ silnie waży duże odchylenia od średniej. Oba są dodatnie
+dla rozkładu o niezerowej wariancji. Przy symetrii momenty nieparzyste
+(w tym $C_3$) znikają i $g=0$. Do rozpoznania symetrii przy $g=0$
+potrzebna jest dodatkowa kontrola rozkładu. Dłuższy prawy ogon zwykle daje
+$C_3>0$ i $g>0$, a dłuższy lewy ogon zwykle daje $C_3<0$ i $g<0$.
+
+\textbf{Wnioski}
+\begin{enumerate}
+\item We wszystkich szeregach otrzymano tę samą średnią 40, odchylenie 12 i zmienność
+30\%. Różnice kształtu są widoczne w histogramach i momentach wyższych rzędów.
+\item Szeregi I i II są symetryczne względem 40. W szeregu II odnotowano więcej wyników
+w klasie centralnej (66 wobec 42) i obsadzone obie skrajne klasy, co przy tym samym $s$
+przekłada się na większą kurtozę (\num{3.935} wobec \num{2.083}).
+\item Szeregi III i IV są lustrzane względem 40. Odnotowano odpowiednio asymetrię
+prawostronną i lewostronną ($g=\num{0.694}$ i $-\num{0.694}$) przy wspólnej kurtozie \num{2.778}.
+\end{enumerate}
+
+\clearpage
+\section*{Zadanie 3. Klasteryzacja i dobór parametrów}
+Wygenerowano po 500 punktów w sześciu zbiorach według instrukcji z ziarnami 30 i 170.
+Do wszystkich metod przekazano wyłącznie oryginalne współrzędne i użyto odległości
+euklidesowej. Dla metody $k$-średnich wykonano obliczenia dla $k=3$ i $k=4$.
+W każdym wariancie wybrano najmniejszą sumę kwadratów odległości do centroidów
+z 30 uruchomień algorytmu Lloyda z inicjalizacją $k$-means++ i ziarnem 30.
+
+\textbf{DBSCAN.}
+Za rdzeniowy uznaje się punkt mający co najmniej $m=\texttt{min\_samples}$
+punktów w promieniu $\varepsilon=\texttt{eps}$, łącznie z nim samym.
+Klastry powstają przez połączenie punktów rdzeniowych oddalonych od siebie
+o co najwyżej $\varepsilon$ oraz dołączenie sąsiednich punktów brzegowych.
+Punkty poza tymi grupami oznacza się jako szum etykietą $-1$.
+
+\textbf{Diagnostyka.}
+Dla każdego zbioru uporządkowano odległości do $(m-1)$-tego innego punktu.
+Punkty o odległości nie większej niż $\varepsilon$ są rdzeniowe.
+W pobliżu przejścia do większych odległości
+porównano trzy promienie i dodatkowo zmieniono $m$ przy wybranym promieniu.
+Oceniono stabilność liczby i kształtu grup oraz udział szumu.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{task3_distances.pdf}
+\caption{Uporządkowane odległości do sąsiada. Niebieska linia oznacza wybrany
+promień, szare linie przerywane oznaczają promienie porównawcze.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\input{tables/task3_dbscan.tex}
+\caption{Liczby klastrów i punktów szumu ($L/S$). W kolumnie $m'$ zmieniono
+wymaganą liczność sąsiedztwa przy wybranym $\varepsilon$. Pogrubiono wyniki pokazane na rys.~\ref{fig:clusters}.}
+\end{table}
+
+\textbf{Uzasadnienie wyboru}
+\begin{enumerate}
+\item Dla \texttt{circles} i \texttt{moons} wybrano $m=5$ i promienie, przy których
+otrzymano po dwie pełne grupy. Po zwiększeniu promienia utrzymano ten wynik.
+Przy mniejszych promieniach zaobserwowano fragmentację.
+\item Dla \texttt{blobs} i \texttt{varied} przyjęto $m=10$. Przy $m=5$ i tym samym
+promieniu część skupisk zlewała się. Przy wybranych promieniach uzyskano po trzy
+skupiska, kosztem wyłączenia odpowiednio 91 i 44 punktów z rzadszych obszarów.
+\item Dla \texttt{aniso} promień \num{0.45} z $m=5$ ograniczył fragmentację bez
+połączenia trzech wydłużonych grup. Dla \texttt{no\_structure} przy \num{0.09}
+otrzymano jeden spójny obszar, także przy większym promieniu.
+\end{enumerate}
+
+\clearpage
+\section*{Zadanie 3. Porównanie podziałów}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{task3_clusters.pdf}
+\caption{Podziały tych samych punktów na podstawie współrzędnych $x_1$ (poziomo)
+i $x_2$ (pionowo). W obrębie wiersza zachowano wspólną skalę osi.
+Kolory rozróżniają grupy w danym panelu, a szare krzyżyki oznaczają szum DBSCAN.}
+\label{fig:clusters}
+\end{figure}
+
+\textbf{Wnioski}
+\begin{enumerate}
+\item Za pomocą DBSCAN odtworzono oba pierścienie i oba półksiężyce. Podziały
+$k$-średnich przecinają te struktury, ponieważ opierają się na odległości od centroidów.
+\item W \texttt{blobs} przy $k=3$ odtworzono położenie skupisk, a w \texttt{aniso}
+metodą $k$-średnich przecięto wydłużone grupy. Za pomocą DBSCAN zachowano ich kształt.
+\item W \texttt{varied} przy $k=4$ podzielono rozproszone skupisko. Za pomocą DBSCAN
+wydzielono trzy grupy i oznaczono część rozproszonych punktów jako szum.
+\item W \texttt{no\_structure} podziały na 3 i 4 części wynikają z ustawienia $k$.
+Przy większych promieniach DBSCAN znaleziono jeden obszar, zgodnie z brakiem wyraźnych skupisk.
+\end{enumerate}
+\end{document}

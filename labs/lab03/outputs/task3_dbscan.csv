@@ -1,0 +1,7 @@
+dataset,eps,min_samples,clusters,noise
+circles,0.15,5,2,0
+moons,0.11,5,2,0
+blobs,0.55,10,3,91
+aniso,0.45,5,3,4
+varied,1.2,10,3,44
+no_structure,0.09,5,1,0
