@@ -134,11 +134,11 @@ def filter_signal(
     one_bin = spectrum.copy()
     one_bin[positive_bin] = 0
 
-    fig, ax = plt.subplots(figsize=(9.4, 2.0), layout="constrained")
+    fig, ax = plt.subplots(figsize=(9.4, 3.45), layout="constrained")
     ax.plot(T, signal, "o-", lw=1, ms=3, label="Sygnał oryginalny")
     ax.plot(T, restored.real, "s-", lw=1, ms=3, label="Po usunięciu 50 Hz")
     ax.set(xlabel="Czas [s]", ylabel="Amplituda", ylim=(-3.35, 3.35))
-    ax.legend(loc="upper center", ncol=2, fontsize=8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2, fontsize=8)
     fig.savefig(path)
     plt.close(fig)
 

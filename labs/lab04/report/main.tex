@@ -1,4 +1,4 @@
-\documentclass[10pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[polish]{babel}
@@ -9,7 +9,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\intextsep}{8pt}
-\setlist[enumerate]{label=\textbf{\arabic*.},leftmargin=*,itemsep=5pt,topsep=4pt,parsep=2pt}
+\setlist[enumerate]{label=\textbf{\arabic*.},leftmargin=*,itemsep=10pt,topsep=7pt,parsep=4pt}
 \captionsetup{font=small,skip=5pt}
 \newcommand{\question}[1]{\item \textbf{#1}\par}
 \InputIfFileExists{author.tex}{}{\input{author.example.tex}}
@@ -27,53 +27,51 @@
 \section*{Zadanie 1. DFT sygnału i porównanie sinusa z cosinusem}
 
 \begin{figure}[H]\centering
-\includegraphics[width=\linewidth]{signals.pdf}
+\includegraphics[width=0.90\linewidth]{signals.pdf}
 \caption{Próbki, dwustronne widma amplitudowe i fazowe sygnału
 $x(t)=2\sin(2\pi\cdot20t)+\sin(2\pi\cdot50t)$ (po lewej) oraz wariantu
 z cosinusem 50~Hz (po prawej). Fazę pokazano dla $|X[k]|/N\geq10^{-8}$.}
 \end{figure}
 
-\begin{enumerate}
+\begin{enumerate}[itemsep=7pt,parsep=3pt]
 \question{Jaki jest związek między numerem prążka DFT a częstotliwością?}
-Dla $0\leq k<N/2$ częstotliwość wynosi $f_k=k f_s/N$, a dla $N/2\leq k<N$
-przyjęto $f_k=(k-N)f_s/N$. Prążki $(4,36)$ odpowiadają parze $\pm20$~Hz,
-a $(10,30)$ parze $\pm50$~Hz. Dla $k=20$ częstotliwości Nyquista $\pm100$~Hz
-są równoważne.
+Dla $k<N/2$ mamy $f_k=k f_s/N$, a od $k=N/2$ mamy $f_k=(k-N)f_s/N$.
+Pary $(4,36)$ i $(10,30)$ odpowiadają kolejno $\pm20$ i $\pm50$~Hz.
+Dla $k=20$ częstotliwości Nyquista $\pm100$~Hz są równoważne.
 
 \question{Jaka jest rozdzielczość częstotliwościowa DFT?}
 Dla $f_s=200$~Hz i $N=40$ odstęp między prążkami wynosi
 $\Delta f=f_s/N=5$~Hz.
 
 \question{Czym są moduł i faza DFT? Jak moduł ma się do znormalizowanej amplitudy?}
-Moduł $|X[k]|$ jest długością zespolonego współczynnika DFT, a faza
-$\arg X[k]$ jest jego kątem w radianach. Normalizacja dzieli moduł przez $N$,
-np. $|X[4]|=40$ daje na wykresie wartość $1$.
+Moduł $|X[k]|$ to długość zespolonego współczynnika DFT, a faza
+$\arg X[k]$ to jego kąt w radianach. Na wykresie moduł podzielono przez $N$.
 
 \question{Czy widma amplitudowe i fazowe są symetryczne? Z czego to wynika?}
 Dla próbek rzeczywistych $X[(N-k)\bmod N]=\overline{X[k]}$. Prążki o przeciwnych
-częstotliwościach mają więc ten sam moduł i przeciwne fazy modulo $2\pi$.
-W sygnale z dwoma sinusami fazy wynoszą $-\pi/2$ dla $+20$ i $+50$~Hz
-oraz $+\pi/2$ dla $-20$ i $-50$~Hz.
+częstotliwościach mają równe moduły i przeciwne fazy modulo $2\pi$.
 
 \question{Jak wysokości prążków wiążą się z amplitudami składowych sygnału?}
-Każda z tych składowych trafia w dwa prążki. Po normalizacji każdy prążek ma
-połowę amplitudy tonu. Dla 20~Hz otrzymano $2/2=1$, a dla 50~Hz
-$1/2=\num{0.5}$, czyli odpowiednio moduły DFT $40$ i $20$ przed normalizacją.
+Każda składowa daje parę prążków o wysokości równej połowie jej amplitudy.
+Dla 20~Hz jest to $1$, a dla 50~Hz jest to \num{0.5}. Moduły przed
+normalizacją wynoszą odpowiednio $40$ i $20$.
 
 \question{Co zmienia się po zastąpieniu sinusa 50~Hz cosinusem?}
-Zmienia się przebieg czasowy, np. próbka przy $t=0$ rośnie z 0 do 1.
-W obu prążkach 50~Hz faza przyjmuje wartość 0. Widmo amplitudowe i fazy
-składowej 20~Hz pozostają takie same.
+Próbka przy $t=0$ rośnie z 0 do 1. W prążkach $\pm50$~Hz fazy zmieniają się
+z $\mp\pi/2$ na 0. Widmo amplitudowe i fazy składowej 20~Hz pozostają takie same.
 \end{enumerate}
 
 \clearpage
-\section*{Przeciek widma i okno Hanna}
-\setlength{\intextsep}{5pt}
+\section*{Sygnał 23 Hz. Przeciek widma i okno Hanna}
+
+Użyto tonu 23~Hz, który wypada między prążkami DFT. Porównanie widm przed
+i po okienkowaniu pokazuje, jak okno Hanna zmienia rozkład amplitud wokół tonu.
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{leakage.pdf}
-\caption{Sinus 23~Hz przed i po przemnożeniu przez okno Hanna. Pokazano
-nieujemne częstotliwości bez podwajania amplitud. Oś amplitud widma jest logarytmiczna.}
+\includegraphics[width=\linewidth]{leakage.pdf}
+\caption{U góry porównano próbki i widma amplitudowe, a u dołu pokazano fazy.
+Pionowa linia wskazuje 23~Hz. Pokazano nieujemne częstotliwości bez podwajania
+amplitud. Oś amplitud widma jest logarytmiczna.}
 \end{figure}
 
 \begin{enumerate}[resume]
@@ -91,20 +89,29 @@ Pierwsza tworzy $N$ wag okna Hanna. Druga oblicza DFT próbek po przemnożeniu
 przez te wagi. Rysunek pokazuje, że odległe prążki widma są wtedy niższe.
 
 \question{Jak okno wpływa na listek główny, listki boczne i wysokość prążków?}
-Po zastosowaniu okna Hanna szerokość listka głównego odpowiedzi okna między
-zerami rośnie z \RectWidth{} do \HannWidth~Hz, a najwyższy listek boczny
-spada z \RectSidelobe{} do \HannSidelobe~dB względem maksimum. Szerszy listek
-utrudnia rozdzielenie bliskich tonów. Maksimum $|X[k]|/N$ w prążku 25~Hz
-spada z \RectPeak{} do \HannPeak{}. Po podzieleniu przez średnią okna
-(\HannGain) uzyskano \HannCorrectedPeak{}. Przy 23~Hz nadal widać wpływ
-położenia tonu między prążkami.
+\textbf{Listek główny.} Szerokość odpowiedzi okna między pierwszymi zerami
+rośnie z \RectWidth{} do \HannWidth~Hz. Utrudnia to rozdzielenie bliskich tonów.
+
+\textbf{Listki boczne.} Najwyższy listek boczny spada z \RectSidelobe{}
+do \HannSidelobe~dB względem maksimum.
+
+\textbf{Wysokość prążków.} Maksimum $|X[k]|/N$ w prążku 25~Hz spada
+z \RectPeak{} do \HannPeak{}. Po podzieleniu przez średnią okna
+(\HannGain) uzyskano \HannCorrectedPeak{}. Na wynik nadal wpływa położenie
+tonu między prążkami.
 \end{enumerate}
 
+\clearpage
 \section*{Usunięcie składowej 50 Hz}
 
+Wrócono do sygnału złożonego z dwóch sinusów, 20 i 50~Hz. Zestawienie próbek
+przed filtracją i po IDFT pozwala zobaczyć, jaki przebieg pozostaje po usunięciu
+składowej 50~Hz.
+
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\linewidth]{filter.pdf}
-\caption{Sygnał oryginalny i wynik IDFT po usunięciu pary prążków 50~Hz.}
+\includegraphics[width=\linewidth]{filter.pdf}
+\caption{Niebieska linia pokazuje sumę obu sinusów. Pomarańczowa linia pokazuje
+odtworzony sinus 20~Hz, który wykonuje cztery okresy w tym samym oknie czasowym.}
 \end{figure}
 
 \begin{enumerate}[resume]
@@ -117,8 +124,6 @@ Wyzerowanie tylko $k=10$ zostawiłoby prążek $-50$~Hz i naruszyłoby symetrię
 sprzężoną. Maksymalny moduł części urojonej wyniósłby \OneBinImag{}.
 W części rzeczywistej pozostałaby połowa amplitudy składowej 50~Hz.
 \end{enumerate}
-\setlength{\intextsep}{8pt}
-
 \clearpage
 \section*{Zakłócenia okresowe obrazu}
 
@@ -135,11 +140,12 @@ Tak. Po filtracji ukośne pasy są słabsze, szczególnie w środku obrazu.
 W obszarach o promieniu 10 prążków wokół wykrytych maksimów suma kwadratów
 modułów spadła o \ImageBandReduction~dB (do \ImageBandRemaining\% wartości wyjściowej).
 
-W przesuniętym widmie obrazu $640\times640$ pasom odpowiadają maksima
+\textbf{Widmo.} W przesuniętym widmie obrazu $640\times640$ pasom odpowiadają maksima
 w $(u,v)=\pm(39,39)$ i $\pm(43,43)$, gdzie $u$ rośnie w prawo, a $v$ w dół.
 Dominująca para odpowiada okresowi około \ImagePeriod{} piksela prostopadle do pasów.
-Maska zeruje prążki w promieniu 4 od każdego maksimum. Od 4 do 8 prążków jej
-współczynnik rośnie gładko od 0 do 1 według półokresu cosinusa. Symetryczna
+
+\textbf{Maska.} Wyzerowano prążki w promieniu 4 od każdego maksimum. Od 4 do 8 prążków
+współczynnik maski rośnie gładko od 0 do 1 według półokresu cosinusa. Symetryczna
 maska zachowuje sprzężenie prążków. Po 2D IDFT maksymalny moduł części
 urojonej wynosi \ImageImag{}, a średnia jasność pozostaje równa \ImageMean{}.
 
